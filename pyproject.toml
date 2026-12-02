@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shor-scan"
+version = "0.1.0"
+description = "List the places in a folder that use public-key crypto a quantum computer would break."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["post-quantum", "cryptography", "audit", "rsa", "security"]
+
+[project.scripts]
+shor-scan = "shor_scan.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
