@@ -50,7 +50,7 @@ def render(findings: List[Finding], scanned: int, color: bool) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
-        prog="shor-scan",
+        prog="qday",
         description="List the places in a folder that use public-key crypto a quantum computer would break "
                     "(RSA, elliptic curves, Diffie-Hellman, DSA).")
     ap.add_argument("paths", nargs="*", default=["."], help="folders or files to scan (default: .)")
@@ -60,12 +60,12 @@ def main(argv=None) -> int:
     ap.add_argument("--ignore", action="append", default=[], metavar="GLOB",
                     help="skip files matching this pattern (repeatable)")
     ap.add_argument("--color", choices=["auto", "always", "never"], default="auto")
-    ap.add_argument("--version", action="version", version="shor-scan " + __version__)
+    ap.add_argument("--version", action="version", version="qday " + __version__)
     args = ap.parse_args(argv)
 
     for p in args.paths:
         if not os.path.exists(p):
-            print("shor-scan: no such path: %s" % p, file=sys.stderr)
+            print("qday: no such path: %s" % p, file=sys.stderr)
             return 2
 
     findings, scanned = scan(args.paths, args.ignore, args.deps)

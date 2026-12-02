@@ -1,10 +1,10 @@
-# shor-scan
+# qday
 
-shor-scan lists every place in a folder that uses public-key cryptography (RSA, elliptic curves, Diffie-Hellman, DSA), the kind a large quantum computer would break.
+qday lists every place in a folder that uses public-key cryptography (RSA, elliptic curves, Diffie-Hellman, DSA), the kind a large quantum computer would break.
 
 In late October 2026 NIST released its migration roadmap (IR 8547): quantum-vulnerable public-key cryptography is to be deprecated after 2030 and disallowed after 2035. Before you can migrate anything you have to know where it lives, and in a real project it is scattered: a JWT algorithm string in one service, an `ssh-keygen -t rsa` in a setup script, a certificate in a forgotten `certs/` folder, a PHP `openssl_sign` call from years ago. Grepping for "RSA" misses most of it.
 
-![shor-scan running on the demo project](docs/demo.gif)
+![qday running on the demo project](docs/demo.gif)
 
 ![The report, as a still image](docs/capture.png)
 
@@ -13,11 +13,11 @@ In late October 2026 NIST released its migration roadmap (IR 8547): quantum-vuln
 You need Python 3.9 or newer. There are no dependencies and no account.
 
 ```
-pip install git+https://github.com/MikeFTV/shor-scan
-shor-scan .
+pip install git+https://github.com/MikeFTV/qday
+qday .
 ```
 
-To see the output above without scanning your own code, clone the repository and run `shor-scan examples/demo`.
+To see the output above without scanning your own code, clone the repository and run `qday examples/demo`.
 
 ## Step by step
 
@@ -51,14 +51,14 @@ Findings come in three groups. Key exchange and encryption comes first because a
 Useful options:
 
 ```
-shor-scan src/ deploy/            scan several paths
-shor-scan . --json                machine-readable output
-shor-scan . --fail                exit with status 1 if anything is found (for CI)
-shor-scan . --ignore "tests/*"    skip files matching a pattern, repeatable
-shor-scan . --deps                also look inside node_modules, vendor, .venv
+qday src/ deploy/            scan several paths
+qday . --json                machine-readable output
+qday . --fail                exit with status 1 if anything is found (for CI)
+qday . --ignore "tests/*"    skip files matching a pattern, repeatable
+qday . --deps                also look inside node_modules, vendor, .venv
 ```
 
-To silence one line you have reviewed, put `shor-scan: ignore` in a comment on that line.
+To silence one line you have reviewed, put `qday: ignore` in a comment on that line.
 
 ## How it works
 

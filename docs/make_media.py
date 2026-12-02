@@ -1,4 +1,4 @@
-"""Run shor-scan on examples/demo and draw its real output into docs/capture.png and docs/demo.gif.
+"""Run qday on examples/demo and draw its real output into docs/capture.png and docs/demo.gif.
 
 Needs Pillow (only for this script, not for the tool): python3 docs/make_media.py
 """
@@ -14,12 +14,12 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 BG, FG, DIM = (24, 26, 33), (214, 218, 228), (120, 126, 142)
 PALETTE = {"31": (255, 107, 107), "33": (240, 192, 96), "36": (92, 200, 220)}
-COMMAND = "shor-scan examples/demo"
+COMMAND = "qday examples/demo"
 
 
 def run():
     env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
-    res = subprocess.run([sys.executable, "-m", "shor_scan", "examples/demo", "--color", "always"],
+    res = subprocess.run([sys.executable, "-m", "qday", "examples/demo", "--color", "always"],
                          cwd=ROOT, env=env, capture_output=True, text=True, check=True)
     return res.stdout.rstrip("\n").split("\n")
 

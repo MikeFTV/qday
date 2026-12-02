@@ -18,7 +18,7 @@ DOC_SUFFIXES = {".md", ".rst", ".txt", ".adoc"}
 SKIP_SUFFIXES = {".lock", ".png", ".jpg", ".jpeg", ".gif", ".pdf", ".zip", ".gz", ".woff", ".woff2",
                  ".map", ".min.js"}
 MAX_SIZE = 1_000_000
-IGNORE_MARK = "shor-scan: ignore"
+IGNORE_MARK = "qday: ignore"
 UNREADABLE = {
     "RSA PRIVATE KEY": "RSA private key (size unreadable)",
     "EC PRIVATE KEY": "EC private key (curve unreadable)",

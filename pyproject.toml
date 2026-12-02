@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "shor-scan"
+name = "qday"
 version = "0.1.0"
 description = "List the places in a folder that use public-key crypto a quantum computer would break."
 readme = "README.md"
@@ -13,7 +13,7 @@ dependencies = []
 keywords = ["post-quantum", "cryptography", "audit", "rsa", "security"]
 
 [project.scripts]
-shor-scan = "shor_scan.cli:main"
+qday = "qday.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

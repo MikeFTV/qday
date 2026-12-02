@@ -9,8 +9,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from shor_scan import cli, der  # noqa: E402
-from shor_scan.scanner import scan, scan_file  # noqa: E402
+from qday import cli, der  # noqa: E402
+from qday.scanner import scan, scan_file  # noqa: E402
 
 HAVE_OPENSSL = shutil.which("openssl") is not None
 HAVE_SSHKEYGEN = shutil.which("ssh-keygen") is not None
@@ -67,7 +67,7 @@ class CodeRules(Workdir):
         self.assertEqual(self.one("a.py", "from x.ed25519 import Ed25519PrivateKey\n"), [])
 
     def test_ignore_marker(self):
-        self.assertEqual(self.one("a.js", "crypto.createECDH('x'); // shor-scan: ignore\n"), [])
+        self.assertEqual(self.one("a.js", "crypto.createECDH('x'); // qday: ignore\n"), [])
 
     def test_markdown_is_not_code(self):
         self.assertEqual(self.one("README.md", "We use createECDH here.\n"), [])
@@ -168,7 +168,7 @@ class Walk(Workdir):
 class Cli(Workdir):
     def run_cli(self, *args):
         env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
-        return subprocess.run([sys.executable, "-m", "shor_scan", *args], capture_output=True, text=True,
+        return subprocess.run([sys.executable, "-m", "qday", *args], capture_output=True, text=True,
                               env=env)
 
     def test_clean_folder(self):
