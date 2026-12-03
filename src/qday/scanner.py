@@ -94,6 +94,11 @@ SSH_LINE = re.compile(
     r"(?:^|\s)((?:sk-)?(?:ssh-rsa|ssh-ed25519|ssh-dss|ecdsa-sha2-nistp\d+)(?:@openssh\.com)?)\s+([A-Za-z0-9+/=]{20,})")
 
 
+def _ignored(rel: str, name: str, patterns: Iterable[str]) -> bool:
+    """True when a path, or its bare name, matches one of the --ignore patterns."""
+    return any(fnmatch.fnmatch(rel, g.rstrip("/")) or fnmatch.fnmatch(name, g.rstrip("/")) for g in patterns)
+
+
 def iter_files(root: str, ignore: Iterable[str] = (), deps: bool = False) -> Iterator[str]:
     ignore = list(ignore)
     if os.path.isfile(root):
@@ -101,11 +106,15 @@ def iter_files(root: str, ignore: Iterable[str] = (), deps: bool = False) -> Ite
         return
     for dirpath, dirnames, filenames in os.walk(root):
         skip = set() if deps else SKIP_DIRS
-        dirnames[:] = sorted(d for d in dirnames if d not in skip and d != ".git")
+        reldir = os.path.relpath(dirpath, root)
+        dirnames[:] = sorted(
+            d for d in dirnames
+            if d not in skip and d != ".git" and not _ignored(
+                d if reldir == "." else os.path.join(reldir, d), d, ignore))
         for name in sorted(filenames):
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, root)
-            if any(fnmatch.fnmatch(rel, g) or fnmatch.fnmatch(name, g) for g in ignore):
+            if _ignored(rel, name, ignore):
                 continue
             if any(name.endswith(s) for s in SKIP_SUFFIXES):
                 continue
@@ -191,9 +200,14 @@ def scan(paths: Iterable[str], ignore: Iterable[str] = (), deps: bool = False):
     """Scan paths. Returns (findings, number_of_files_scanned)."""
     findings: List[Finding] = []
     count = 0
+    seen = set()
     for root in paths:
         base = root if os.path.isdir(root) else os.path.dirname(root) or "."
         for full in iter_files(root, ignore, deps):
+            real = os.path.realpath(full)
+            if real in seen:
+                continue
+            seen.add(real)
             res = scan_file(full, os.path.relpath(full, base))
             if res is None:
                 continue

@@ -20,3 +20,4 @@ jobs:
           python -m pip install .
           qday examples/demo
           if qday examples/demo --fail > /dev/null; then echo "expected exit status 1"; exit 1; fi
+          qday examples/demo --sarif | python -c "import json,sys; assert len(json.load(sys.stdin)['runs'][0]['results']) == 13"

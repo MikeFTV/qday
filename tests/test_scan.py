@@ -158,6 +158,19 @@ class Walk(Workdir):
         found, _ = scan([self.tmp], ignore=["gen/*"])
         self.assertEqual(found, [])
 
+    def test_ignore_folder_name(self):
+        self.write("tests/a.js", "crypto.createECDH('a')\n")
+        self.write("src/b.js", "crypto.createECDH('a')\n")
+        for pattern in ("tests", "tests/"):
+            found, _ = scan([self.tmp], ignore=[pattern])
+            self.assertEqual([f.path for f in found], [os.path.join("src", "b.js")])
+
+    def test_overlapping_paths_count_once(self):
+        self.write("src/a.js", "crypto.createECDH('a')\n")
+        found, n = scan([self.tmp, os.path.join(self.tmp, "src")])
+        self.assertEqual(len(found), 1)
+        self.assertEqual(n, 1)
+
     def test_demo_project(self):
         found, n = scan([os.path.join(ROOT, "examples", "demo")])
         self.assertEqual(len(found), 13)
@@ -187,6 +200,27 @@ class Cli(Workdir):
         data = json.loads(self.run_cli(self.tmp, "--json").stdout)
         self.assertEqual(data["findings"][0]["rule"], "node-ecdh")
         self.assertEqual(data["scanned"], 1)
+
+    def test_sarif(self):
+        self.write("a.js", "crypto.createECDH('a')\n")
+        log = json.loads(self.run_cli(self.tmp, "--sarif").stdout)
+        self.assertEqual(log["version"], "2.1.0")
+        result = log["runs"][0]["results"][0]
+        self.assertEqual(result["ruleId"], "node-ecdh")
+        self.assertEqual(result["level"], "error")
+        loc = result["locations"][0]["physicalLocation"]
+        self.assertEqual(loc["artifactLocation"]["uri"], "a.js")
+        self.assertEqual(loc["region"]["startLine"], 1)
+        self.assertEqual([r["id"] for r in log["runs"][0]["tool"]["driver"]["rules"]], ["node-ecdh"])
+
+    def test_sarif_clean_folder_has_no_results(self):
+        self.write("a.py", "print(1)\n")
+        log = json.loads(self.run_cli(self.tmp, "--sarif").stdout)
+        self.assertEqual(log["runs"][0]["results"], [])
+
+    def test_singular_summary(self):
+        self.write("a.js", "crypto.createECDH('a')\n")
+        self.assertIn("1 finding in 1 file (1 exchange). 1 file scanned.", self.run_cli(self.tmp).stdout)
 
     def test_missing_path(self):
         r = self.run_cli(os.path.join(self.tmp, "nope"))

@@ -44,8 +44,35 @@ def render(findings: List[Finding], scanned: int, color: bool) -> str:
     counts = ", ".join("%d %s" % (sum(1 for f in findings if f.group == g), name)
                        for g, name in ((EXCHANGE, "exchange"), (KEY, "keys"), (SIGNATURE, "signatures"))
                        if any(f.group == g for f in findings))
-    out.append("%d findings in %d files (%s). %d files scanned." % (len(findings), files, counts, scanned))
+    out.append("%d %s in %d %s (%s). %d %s scanned." % (
+        len(findings), "finding" if len(findings) == 1 else "findings", files,
+        "file" if files == 1 else "files", counts, scanned, "file" if scanned == 1 else "files"))
     return "\n".join(out)
+
+
+SARIF_LEVEL = {EXCHANGE: "error", KEY: "warning", SIGNATURE: "note"}
+
+
+def to_sarif(findings: List[Finding]) -> dict:
+    """SARIF 2.1.0 log, accepted by GitHub code scanning (github/codeql-action/upload-sarif)."""
+    rules = sorted({f.rule for f in findings})
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {
+                "name": "qday", "version": __version__, "informationUri": "https://github.com/MikeFTV/qday",
+                "rules": [{"id": r, "shortDescription": {"text": r}} for r in rules]}},
+            "results": [{
+                "ruleId": f.rule,
+                "level": SARIF_LEVEL[f.group],
+                "message": {"text": f.label},
+                "locations": [{"physicalLocation": {
+                    "artifactLocation": {"uri": f.path.replace(os.sep, "/")},
+                    "region": {"startLine": f.line}}}],
+            } for f in findings],
+        }],
+    }
 
 
 def main(argv=None) -> int:
@@ -55,6 +82,8 @@ def main(argv=None) -> int:
                     "(RSA, elliptic curves, Diffie-Hellman, DSA).")
     ap.add_argument("paths", nargs="*", default=["."], help="folders or files to scan (default: .)")
     ap.add_argument("--json", action="store_true", help="print the findings as JSON")
+    ap.add_argument("--sarif", action="store_true",
+                    help="print a SARIF 2.1.0 log (for GitHub code scanning)")
     ap.add_argument("--fail", action="store_true", help="exit with status 1 when something is found")
     ap.add_argument("--deps", action="store_true", help="also scan node_modules, vendor, .venv and similar")
     ap.add_argument("--ignore", action="append", default=[], metavar="GLOB",
@@ -69,7 +98,9 @@ def main(argv=None) -> int:
             return 2
 
     findings, scanned = scan(args.paths, args.ignore, args.deps)
-    if args.json:
+    if args.sarif:
+        print(json.dumps(to_sarif(findings), indent=2))
+    elif args.json:
         print(json.dumps({"scanned": scanned, "findings": [f.as_dict() for f in findings]}, indent=2))
     else:
         color = args.color == "always" or (args.color == "auto" and sys.stdout.isatty()

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qday"
-version = "0.1.0"
+version = "0.2.0"
 description = "List the places in a folder that use public-key crypto a quantum computer would break."
 readme = "README.md"
 license = { text = "MIT" }

@@ -53,9 +53,20 @@ Useful options:
 ```
 qday src/ deploy/            scan several paths
 qday . --json                machine-readable output
+qday . --sarif > qday.sarif  SARIF 2.1.0 log, for GitHub code scanning
 qday . --fail                exit with status 1 if anything is found (for CI)
 qday . --ignore "tests/*"    skip files matching a pattern, repeatable
 qday . --deps                also look inside node_modules, vendor, .venv
+```
+
+`--ignore` also skips whole folders: `--ignore tests` or `--ignore "docs/*"`.
+
+To upload the report to the Security tab of a GitHub repository:
+
+```yaml
+- run: pip install git+https://github.com/MikeFTV/qday && qday . --sarif > qday.sarif
+- uses: github/codeql-action/upload-sarif@v3
+  with: { sarif_file: qday.sarif }
 ```
 
 To silence one line you have reviewed, put `qday: ignore` in a comment on that line.
