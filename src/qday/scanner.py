@@ -102,7 +102,9 @@ def _ignored(rel: str, name: str, patterns: Iterable[str]) -> bool:
 def iter_files(root: str, ignore: Iterable[str] = (), deps: bool = False) -> Iterator[str]:
     ignore = list(ignore)
     if os.path.isfile(root):
-        yield root
+        name = os.path.basename(root)
+        if not _ignored(name, name, ignore) and not _ignored(root, name, ignore):
+            yield root
         return
     for dirpath, dirnames, filenames in os.walk(root):
         skip = set() if deps else SKIP_DIRS
@@ -185,8 +187,13 @@ def scan_file(path: str, display: Optional[str] = None) -> Optional[List[Finding
             info = der.ssh_blob(blob)
             if info:
                 findings.append(Finding(display, n, info.group, info.label, "ssh-pub"))
-        if is_doc or IMPORT_LINE.match(ln):
+        if is_doc:
             continue
+        if IMPORT_LINE.match(ln):
+            # Skip the import statement itself, but still scan what follows a ';'.
+            ln = ln.partition(";")[2]
+            if not ln.strip():
+                continue
         if ln.lstrip().startswith(("#", "//")) and "ssh-keygen" not in ln and "openssl" not in ln:
             continue
         for rid, rx, group, label in RULES:

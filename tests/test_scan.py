@@ -233,5 +233,20 @@ class Cli(Workdir):
         self.assertNotIn("\033[", cli.render(found, n, False))
 
 
+class RegressionTests(Workdir):
+    def test_ignore_applies_to_file_root(self):
+        path = self.write("a.js", "crypto.createECDH('a')\n")
+        self.assertTrue(scan([path])[0])
+        self.assertEqual(scan([path], ignore=["a.js"]), ([], 0))
+
+    def test_import_followed_by_call_is_scanned(self):
+        path = self.write(
+            "a.py",
+            "from cryptography.hazmat.primitives.asymmetric import rsa; rsa.generate_private_key(65537, 2048)\n")
+        self.assertTrue(scan_file(path, path))
+        plain = self.write("b.py", "from cryptography.hazmat.primitives.asymmetric import rsa\n")
+        self.assertFalse(scan_file(plain, plain))
+
+
 if __name__ == "__main__":
     unittest.main()
